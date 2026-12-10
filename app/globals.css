@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+@layer components {
+  .input {
+    @apply p-2 shadow-2xl rounded outline-none bg-white;
+  }
+}

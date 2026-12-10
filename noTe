@@ -1,0 +1,57 @@
+//server action => fn execute on server
+// can de called from client side
+
+//For example :
+// export default function Fn(){
+//    console.log("arman");  }
+
+// in component :  <button className="p-2 m-2 rounded shadow" onClick={Fn}>Click</button>
+
+// fn server action must be async Fn
+
+// server action only send POST
+
+
+
+
+
+
+//____________________________________________________//
+
+
+
+
+
+
+
+
+//data base= برنامه ای برای مدیریت دیتا
+
+// SQL and noSQL
+
+//pool conection :
+
+// env => متغیر های محیطی =>
+// محدود شدن به یک اپ خاص
+
+//relation = ارتباط بین دیتا ها و تابع ها
+/* 
+One-to-One: یک به یک؛ هر کاربر یک پروفایل دارد.
+
+One-to-Many: یک به چند؛ هر کاربر می‌تواند چندین پست داشته باشد.
+
+Many-to-Many: چند به چند؛ هر دانشجو می‌تواند چند درس داشته باشد و هر درس چند دانشجو.
+
+*/
+
+// authentication  احراز هویت کاربر
+// authrazation     سطح دسترسی کاربر
+
+// stateful => user data id
+//stateless => 
+
+
+//هش کردن دیتا = رمز گذاری دیتا 
+
+
+//proxy : به زبان ساده، Proxy مثل یک نگهبان جلوی مسیرهای سایت قرار می‌گیره و قبل از اینکه درخواست به صفحه موردنظر برسه، می‌تونه اون رو بررسی کنه.

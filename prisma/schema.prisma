@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+//
+
+
+
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+//table =>> model
+
+model Posts { 
+  id     Int    @id @default(autoincrement())
+  title  String
+  body   String
+  userId Int
+  user   User   @relation(fields: [userId], references: [id])
+  tags PostTag[]
+}
+
+model Tags {
+  id Int @id @default(autoincrement())
+  name String
+  posts PostTag[] 
+}
+
+model PostTag { 
+  tagId Int
+  postId Int
+  tag Tags @relation(fields: [tagId],references: [id])
+  post Posts @relation(fields: [postId],references: [id])
+
+  @@id([tagId,postId])
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  phoneNumber String?   @unique @map("phone-number")
+  password    String
+  profile     Profiles?
+  posts       Posts[]
+
+  @@index([phoneNumber])
+}
+
+
+model Session {
+  id String @id
+ // expires_At
+}
+
+
+model Products { 
+  id Int @id @default(autoincrement())
+  title String
+  price Int
+  rate Int
+}
+
+model Profiles {
+  id Int @id @default(autoincrement())
+  firstName String @map("first_name")
+  lastName String @map("last_name")
+  userId Int @unique
+  user User @relation(fields: [userId], references: [id])
+}
