@@ -1,20 +1,17 @@
-import Header from "@/app/(main)/_component/Header";
 import "./globals.css";
-
 
 export const metadata = {
   title: {
-    template : "Ekala / %s",
-    default: " Ekala "
-  }
-}
-
-
+    template: "next.app / %s",
+    default: "next.app",
+  },
+  description: "A creative space for ideas, stories, and thoughtful posts.",
+};
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className="min-h-screen ">{children}</body>
+      <body className="app-shell">{children}</body>
     </html>
   );
 }

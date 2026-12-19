@@ -1,9 +1,13 @@
-import { getAllPosts } from "@/lib/post";
+import { getAuthenticatedUser } from "@/lib/session";
+import { getPostsByUserId } from "@/lib/post";
 import { NextResponse } from "next/server";
-import { tr } from "zod/locales";
 
 export async function GET() {
-  const posts = await getAllPosts()
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
+  }
 
+  const posts = await getPostsByUserId(user.id);
   return NextResponse.json(posts);
 }

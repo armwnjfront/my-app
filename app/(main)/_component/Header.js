@@ -2,42 +2,43 @@
 
 import { axiosInstance } from "@/lib/axios";
 import { useQuery } from "@tanstack/react-query";
-
-import { User } from "lucide-react";
+import { ArrowUpRight, UserRound } from "lucide-react";
 import Link from "next/link";
 
 export default function Header() {
-  const { data, session, isPending } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["session"],
     queryFn: () => axiosInstance.get("/auth/session"),
   });
 
-  console.log(data);
   const authorized = data?.data?.authorized;
 
   return (
-    <header className="relative m-4 rounded-2xl border border-gray-200/10  p-3 shadow-lg">
-      <nav className="flex items-center justify-between">
+    <header className="site-header">
+      <nav className="site-header__inner">
         <Link
-          href={authorized ? "/dashboard" : "/sign-in"}
-          className="rounded-xl border p-2.5 text-gray-300 transition-all duration-300 hover:border-blue-500 hover:bg-blue-600 hover:text-white"
+          href="/"
+          className="site-brand"
+          aria-label="next.app home"
         >
-          {authorized ? <User /> : "Sign-in"}
+          <span className="site-brand__mark">E</span>
+          <span>next.app</span>
         </Link>
 
-        <div className="flex items-center gap-6">
-          <Link
-            href="/"
-            className=" text-xl font-medium transition-colors duration-300 hover:text-blue-400"
-          >
+        <div className="site-nav">
+          <Link href="/" className="nav-link">
             Home
           </Link>
-
-          <Link
-            href="/about"
-            className=" text-xl font-medium  transition-colors duration-300 hover:text-blue-400"
-          >
+          <Link href="/about" className="nav-link">
             About
+          </Link>
+          <Link
+            href={authorized ? "/dashboard" : "/sign-in"}
+            className="nav-action"
+          >
+            <UserRound size={17} />
+            {isPending ? "Loading" : authorized ? "Dashboard" : "Sign in"}
+            <ArrowUpRight size={15} />
           </Link>
         </div>
       </nav>

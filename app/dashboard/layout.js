@@ -1,15 +1,20 @@
 import ReactQuery from "../context/react-query";
 import SideBar from "./_component/sidebar";
+import { getAuthenticatedUser } from "@/lib/session";
+import { redirect } from "next/navigation";
 
+export default async function DashboardLayout({ children }) {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    redirect("/sign-in");
+  }
 
-export default function DashboardLayout({children}){
   return (
-    <div className="flex gap-3">
-    <SideBar/>
-    <div className="grow p-10">
+    <div className="dashboard-layout">
+      <SideBar />
+      <main className="dashboard-main">
         <ReactQuery>{children}</ReactQuery>
-    </div>
-
+      </main>
     </div>
   )
 }

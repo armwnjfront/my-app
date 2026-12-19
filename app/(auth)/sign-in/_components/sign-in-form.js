@@ -2,37 +2,61 @@
 
 import { SignIn } from "@/app/action/auth";
 import Link from "next/link";
+import { useActionState } from "react";
+import { ArrowLeft, LoaderCircle, Sparkles } from "lucide-react";
 
 export default function SignInForm() {
+  const [state, formAction, isPending] = useActionState(SignIn, null);
+
   return (
-    <div className="flex flex-col ">
-      <Link className="p-3 pr-5 pl-5 m-4 rounded-2xl shadow text-center hover:bg-blue-200" href={"/"}> Back </Link>
-      <form
-        action={SignIn}
-        className="flex flex-col gap-4 w-full max-w-100 mx-auto p-6 bg-white rounded-xl shadow-md"
-      >
-        <h1>sign in</h1>
-        <input
-          type="text"
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
-          name="phoneNumber"
-          placeholder="Phone Number"
-        />
-
-        <input
-          type="password"
-          className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
-          name="password"
-          placeholder="password"
-        />
-
-        <button className="p-2 shadow rounded bg-blue-500 text-white hover:bg-blue-400">
-          sign in
-        </button>
-      </form>
-    </div>
+    <main className="auth-page">
+      <section className="auth-card">
+        <Link className="auth-back" href="/">
+          <ArrowLeft size={16} />
+          Back to home
+        </Link>
+        <span className="eyebrow">
+          <Sparkles size={14} />
+          Your space awaits
+        </span>
+        <h1 className="auth-heading">Welcome back</h1>
+        <p className="auth-description">
+          Sign in to continue sharing what matters.
+        </p>
+        <form action={formAction} className="form-stack">
+          <label>
+            <span className="field-label">Phone number</span>
+            <input
+              type="tel"
+              autoComplete="tel"
+              className="field-input"
+              name="phoneNumber"
+              placeholder="Your phone number"
+              required
+            />
+          </label>
+          <label>
+            <span className="field-label">Password</span>
+            <input
+              type="password"
+              autoComplete="current-password"
+              className="field-input"
+              name="password"
+              placeholder="Enter your password"
+              required
+            />
+          </label>
+          <button className="btn btn-primary" disabled={isPending}>
+            {isPending && <LoaderCircle size={17} className="animate-spin" />}
+            {isPending ? "Signing in..." : "Sign in"}
+          </button>
+          {state?.success === false && (
+            <p className="status-error" role="alert">
+              {state.message}
+            </p>
+          )}
+        </form>
+      </section>
+    </main>
   );
 }
-
-//{isPending ? <Loader2 /> : "sign In !"}
-//disabled={isPending}

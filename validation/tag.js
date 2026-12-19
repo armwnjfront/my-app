@@ -1,5 +1,5 @@
 import { object, string } from "zod";
 
 export const createTagSchema = object({
-    name: string().min(1),
+  name: string().trim().min(1).max(50),
 })

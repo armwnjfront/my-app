@@ -1,12 +1,12 @@
-import { getUserSession } from "@/lib/session";
+import { getAuthenticatedUser } from "@/lib/session";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const session = await getUserSession();
+  const user = await getAuthenticatedUser();
 
-  if (!session) {
+  if (!user) {
     return NextResponse.json({ authorized: false });
   }
 
-  return NextResponse.json({ authorized: true, id: session.id });
+  return NextResponse.json({ authorized: true, id: user.id });
 }

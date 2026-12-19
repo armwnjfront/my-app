@@ -1,47 +1,78 @@
-
 "use client";
 
 import SignUp from "@/app/action/auth";
 import { useMutation } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { ArrowLeft, LoaderCircle, Sparkles } from "lucide-react";
+import Link from "next/link";
 
 export default function SingUpForm() {
-  const { mutate, isPending, data } = useMutation({
+  const { mutate, isPending, isError, error } = useMutation({
     mutationKey: ["sing-up"],
-    mutationFn: SignUp,
+    mutationFn: async (formData) => {
+      const result = await SignUp(formData);
+      if (result?.success === false) {
+        throw new Error(result.message);
+      }
+
+      return result;
+    },
   });
 
-  console.log(data);
-
   return (
-    <form
-      className="flex flex-col gap-4 w-full max-w-100 mx-auto p-6 bg-white rounded-xl shadow-md"
-      onSubmit={(e) => {
-        e.preventDefault();
-        mutate(new FormData(e.currentTarget));
-      }}
-    >
-      <h1>sign up :</h1>
-      <input
-        type="text"
-        className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
-        name="phoneNumber"
-        placeholder="Phone Number"
-      />
-
-      <input
-        type="password"
-        className="w-full px-4 py-3 border border-gray-300 rounded-lg outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition"
-        name="password"
-        placeholder="password"
-      />
-
-      <button
-        disabled={isPending}
-        className="p-2 shadow rounded bg-blue-500 text-white hover:bg-blue-400"
-      >
-        {isPending ? <Loader2 /> : "sign up !"}
-      </button>
-    </form>
+    <main className="auth-page">
+      <section className="auth-card">
+        <Link className="auth-back" href="/">
+          <ArrowLeft size={16} />
+          Back to home
+        </Link>
+        <span className="eyebrow">
+          <Sparkles size={14} />
+          Join the community
+        </span>
+        <h1 className="auth-heading">Create your account</h1>
+        <p className="auth-description">
+          A few details are all you need to get started.
+        </p>
+        <form
+          className="form-stack"
+          onSubmit={(event) => {
+            event.preventDefault();
+            mutate(new FormData(event.currentTarget));
+          }}
+        >
+          <label>
+            <span className="field-label">Phone number</span>
+            <input
+              type="tel"
+              autoComplete="tel"
+              className="field-input"
+              name="phoneNumber"
+              placeholder="Your phone number"
+              required
+            />
+          </label>
+          <label>
+            <span className="field-label">Password</span>
+            <input
+              type="password"
+              autoComplete="new-password"
+              className="field-input"
+              name="password"
+              placeholder="Create a password"
+              required
+            />
+          </label>
+          {isError && (
+            <p className="status-error" role="alert">
+              {error.message}
+            </p>
+          )}
+          <button className="btn btn-primary" disabled={isPending}>
+            {isPending && <LoaderCircle size={17} className="animate-spin" />}
+            {isPending ? "Creating account..." : "Create account"}
+          </button>
+        </form>
+      </section>
+    </main>
   );
 }

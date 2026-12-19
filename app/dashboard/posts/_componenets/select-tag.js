@@ -6,25 +6,34 @@ import { Loader2Icon } from "lucide-react";
 
 export default function SelectTag() {
   
-  const { data: tags, isPending } = useQuery({
+  const { data: tags, isPending, isError, error } = useQuery({
     queryKey: ["tags"],
     queryFn: async () => await axiosInstance.get("/posts/tags"),
   });
 
   if (isPending) {
     return (
-      <div className="flex items-center justify-center opacity-80">
+      <div className="card-description">
         <Loader2Icon />
+        Loading tags...
       </div>
     );
   }
 
-  if (tags.data.length == 0) {
-    return <div>no posts</div>;
+  if (isError) {
+    return (
+      <p className="status-error" role="alert">
+        {error.message}
+      </p>
+    );
+  }
+
+  if (!tags?.data || tags.data.length === 0) {
+    return <div className="empty-state">No tags available.</div>;
   }
 
   return (
-    <select name="id" className="my-10">
+    <select name="id" className="field-select" aria-label="Select a tag">
       {tags.data.map((t) => (
         <option key={t.id} value={t.id}>
           {t.name}

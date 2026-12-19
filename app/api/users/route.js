@@ -1,24 +1,17 @@
-import prisma from "@/lib/prisma";
-import { verifyToken } from "@/lib/session";
-import { cookies } from "next/headers";
+import { getAuthenticatedUser } from "@/lib/session";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const cookieStore = await cookies();
+  const user = await getAuthenticatedUser();
 
-  const token = cookieStore.get("session-token")?.value;
-
-  const payload = await verifyToken(token);
-
-  if (!payload) {
+  if (!user) {
     return NextResponse.json(
-      { massage: "not authorized" },
+      { message: "not authorized" },
       {
-        status: 403,
+        status: 401,
       },
     );
   }
-  const users = await prisma.user.findMany();
 
-  return NextResponse.json(users)
+  return NextResponse.json([user]);
 }

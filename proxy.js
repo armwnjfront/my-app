@@ -1,16 +1,15 @@
-// request => proxy => application
-
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { verifyToken } from "@/lib/session";
 
 export default async function proxy(req) {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("session-token")?.value;
+  const token = req.cookies.get("session-token")?.value;
+  const payload = await verifyToken(token);
 
-  if (!token) {
-    return NextResponse.redirect(new URL("sign-in", req.URL));
+  if (!payload) {
+    return NextResponse.redirect(new URL("/sign-in", req.url));
   }
-  return NextResponse.next(); // Continue req
+
+  return NextResponse.next();
 }
 
 export const config = {

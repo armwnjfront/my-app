@@ -2,35 +2,36 @@ import {
   LayoutDashboardIcon,
   LogOut,
   Pen,
-  ShoppingCartPlus,
 } from "lucide-react";
 import Link from "next/link";
 
 export default function SideBar() {
   return (
-    <div className="flex flex-col gap-8 p-7 shadow h-dvh  *:p-2 *:shadow *:rounded-xl">
-      <Link
-        prefetch={true}
-        href={"/dashboard"}
-        className="hover:transition-all hover:bg-blue-300"
-      >
-        <LayoutDashboardIcon size={38} />
+    <aside className="dashboard-sidebar">
+      <Link href="/" className="site-brand" aria-label="next.app home">
+        <span className="site-brand__mark">E</span>
+        <span>next.app</span>
       </Link>
-      <Link
-        prefetch={true}
-        href={"/dashboard/posts"}
-        className="hover:transition-all hover:bg-blue-300"
-      >
-        <Pen size={38} />
-      </Link>
-
-      <Link
-        prefetch={true}
-        href={"/"}
-        className="hover:transition-all hover:bg-red-600"
-      >
-        <LogOut size={38} />
-      </Link>
-    </div>
+      <p className="sidebar-caption">Workspace</p>
+      <nav className="sidebar-nav" aria-label="Dashboard navigation">
+        <Link prefetch href="/dashboard" className="sidebar-link">
+          <LayoutDashboardIcon size={19} />
+          <span>Overview</span>
+        </Link>
+        <Link prefetch href="/dashboard/posts" className="sidebar-link">
+          <Pen size={19} />
+          <span>Posts & tags</span>
+        </Link>
+        <Link href="/" className="sidebar-link">
+          <LogOut size={19} />
+          <span>Back to site</span>
+        </Link>
+      </nav>
+      <div className="sidebar-footer">
+        Your creative workspace
+        <br />
+        Ideas start here.
+      </div>
+    </aside>
   );
 }

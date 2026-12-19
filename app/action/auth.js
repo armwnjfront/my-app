@@ -1,16 +1,73 @@
 "use server";
 
-import { Prisma } from "@/lib/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import { getToken } from "@/lib/session";
 import { hash, compare } from "bcryptjs";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+
+function normalizePhoneNumber(value) {
+  if (typeof value !== "string") {
+    return "";
+  }
+
+  return value
+    .trim()
+    .replace(/[۰-۹]/g, (digit) => String(digit.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x0660))
+    .replace(/[\s()-]/g, "");
+}
+
+function getPhoneNumberCandidates(value) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  const normalized = normalizePhoneNumber(value);
+  const toLocalizedDigits = (startCode) =>
+    normalized.replace(/[0-9]/g, (digit) =>
+      String.fromCharCode(startCode + Number(digit)),
+    );
+
+  return [
+    ...new Set(
+      [raw, normalized, toLocalizedDigits(0x06f0), toLocalizedDigits(0x0660)]
+        .filter(Boolean),
+    ),
+  ];
+}
 
 export default async function SignUp(formData) {
-  const phoneNumber = formData.get("phoneNumber");
-  const password = formData.get("password");
+  if (typeof formData?.get !== "function") {
+    return { success: false, message: "Invalid sign-up form." };
+  }
+
+  const rawPhoneNumber = formData.get("phoneNumber");
+  const rawPassword = formData.get("password");
+  const phoneNumber = normalizePhoneNumber(rawPhoneNumber);
+  const password = typeof rawPassword === "string" ? rawPassword : "";
+
+  if (!phoneNumber || !password) {
+    return {
+      success: false,
+      message: "Mobile number and password are required !!",
+    };
+  }
 
   try {
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        phoneNumber: {
+          in: getPhoneNumberCandidates(rawPhoneNumber),
+        },
+      },
+      select: { id: true },
+    });
+
+    if (existingUser) {
+      return {
+        success: false,
+        message: "An account with this phone number already exists.",
+      };
+    }
+
     const hashPassword = await hash(password, 10);
 
     const user = await prisma.user.create({
@@ -32,98 +89,74 @@ export default async function SignUp(formData) {
       maxAge: 60 * 60,
     });
 
-    return { success: true, message: "sign up successful!" };
+    redirect("/dashboard");
   } catch (error) {
+    if (error?.digest?.startsWith("NEXT_REDIRECT")) {
+      throw error;
+    }
     console.error("Error", error);
     return { success: false, message: "sign up unsuccessful!" };
   }
 }
 
-/*export async function SignIn(formData) {
-  const phoneNumber = formData.get("phoneNumber");
-  const password = formData.get("password");
-
-  try {
-    const user = await prisma.user.findUnique({
-      where: {
-        phoneNumber,
-      },
-    });
-
-    if (!user) {
-      return { success: false, message: "user does not exists" };
-    }
-
-    const comparePass = await compare(password, user.password);
-
-    if (!comparePass) {
-      return { success: false, message: "data is incorrect !!!" };
-    }
-
-    // create session
-    const token = await getToken({ id: user.id });
-
-    // save session in cookie
-    const cookieStore = await cookies();
-
-    cookieStore.set("session-token", token, {
-      path: "/",
-      maxAge: 3600,
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-    });
-    console.log("COOKIE:", cookieStore.get("session-token"));
-    return { success: true, message: "sign in successful!" };
-  } catch (error) {
-    console.error("Error", error);
-    return { success: false, message: "sign in unsuccessful!" };
+export async function SignIn(previousState, formData) {
+  if (!formData && typeof previousState?.get === "function") {
+    formData = previousState;
   }
-} */
 
-export async function SignIn(formData) {
+  if (typeof formData?.get !== "function") {
+    return {
+      success: false,
+      message: "the form data is not valid.",
+    };
+  }
+
   const rawPhone = formData.get("phoneNumber");
   const rawPassword = formData.get("password");
 
-  const phoneNumber = typeof rawPhone === "string" ? rawPhone.trim() : "";
+  const phoneNumber = normalizePhoneNumber(rawPhone);
   const password = typeof rawPassword === "string" ? rawPassword : "";
 
   if (!phoneNumber || !password) {
     return {
       success: false,
-      message: "شماره موبایل و رمز عبور الزامی هستند.",
+      message: "please write your phone number and password.",
     };
   }
 
   try {
-    const user = await prisma.user.findUnique({
-      where: { phoneNumber },
+    const users = await prisma.user.findMany({
+      where: {
+        phoneNumber: {
+          in: getPhoneNumberCandidates(rawPhone),
+        },
+      },
+      select: {
+        id: true,
+        password: true,
+      },
     });
 
-    if (!user) {
+    let matchedUser = null;
+    for (const user of users) {
+      if (await compare(password, user.password)) {
+        matchedUser = user;
+        break;
+      }
+    }
+
+    if (!matchedUser) {
       return {
         success: false,
-        message: "شماره موبایل یا رمز عبور اشتباه است.",
+        message: "The mobile number or password is incorrect.",
       };
     }
 
-    const comparePass = await compare(password, user.password);
-
-    if (!comparePass) {
-      return {
-        success: false,
-        message: "شماره موبایل یا رمز عبور اشتباه است.",
-      };
-    }
-
-    // اگر نشست‌ها را در دیتابیس نگهداری می‌کنید، سشن‌های قبلی را اینجا حذف کنید:
-    // await prisma.session.deleteMany({ where: { userId: user.id } });
-
-    const maxAge = 3600; // 1 hour
-    const token = await getToken({ id: user.id });
+    const maxAge = 3600;
+    const token = await getToken({ id: matchedUser.id });
 
     if (!token) {
-      return { success: false, message: "خطا در ایجاد نشست کاربری." };
+      return { success: false, message: "error to create user !!!" };
     }
 
     const cookieStore = await cookies();
@@ -135,9 +168,12 @@ export async function SignIn(formData) {
       maxAge,
     });
 
-    return { success: true, message: "ورود با موفقیت انجام شد." };
+    redirect("/dashboard");
   } catch (error) {
+    if (error?.digest?.startsWith("NEXT_REDIRECT")) {
+      throw error;
+    }
     console.error("SIGN IN ERROR:", error);
-    return { success: false, message: "خطایی در ورود رخ داد." };
+    return { success: false, message: "Error !!!" };
   }
 }

@@ -9,21 +9,55 @@ import SelectTag from "./select-tag";
 export default function DeleteTagForm() {
   const queryClient = useQueryClient();
 
-  const { mutate, isPending } = useMutation({
-    mutationKey: ["delete-posts"],
-    mutationFn: async (formData) => await deleteTag(formData),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["tags"] });
+  const { mutate, isPending, isError, error, isSuccess, data } = useMutation({
+    mutationKey: ["delete-tag"],
+    mutationFn: async (formData) => {
+      const result = await deleteTag(formData);
+      if (!result.success) {
+        throw new Error(result.message);
+      }
+
+      return result;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["tags"] });
     },
   });
 
+  function handleSubmit(event) {
+    event.preventDefault();
+    mutate(new FormData(event.currentTarget));
+  }
+
   return (
     <form
-      action={mutate}
-      className="p-4 shadow flex flex-col gap-2 *:p-2 *:shadow-sm *:rounded"
+      onSubmit={handleSubmit}
+      className="form-card"
     >
+      <div>
+        <h3 className="form-card__heading">Remove a tag</h3>
+        <p className="form-card__description">
+          Remove a tag from your content library.
+        </p>
+      </div>
       <SelectTag />
-      <button className="bg-red-500 hover:bg-red-400">Delete</button>
+      {isError && (
+        <p className="status-error" role="alert">
+          {error.message}
+        </p>
+      )}
+      {isSuccess && (
+        <p className="status-success" role="status">
+          {data.message}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={isPending}
+        className="btn btn-danger"
+      >
+        {isPending ? "Deleting..." : "Delete"}
+      </button>
     </form>
   );
 }

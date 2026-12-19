@@ -73,3 +73,10 @@ model Profiles {
   userId Int @unique
   user User @relation(fields: [userId], references: [id])
 }
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  fullName  String   @db.VarChar(120)
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+}

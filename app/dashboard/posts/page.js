@@ -6,16 +6,28 @@ import UpdatePostForm from "./_componenets/update-post-form";
 
 export default function Posts() {
   return (
-    <div className="flex gap-2">
-      <div className="flex flex-col flex-2 gap-5 p-10 shadow-2xl shadow-white ">
-        <h1 className="text-3xl font-bold"> CRAD Form </h1>
-        <CreatePostForm />
-        <DeletePostForm />
-        <UpdatePostForm />
-      </div >
-      <div className="flex-1">
-        <CreateTagForm/>
-        <DeleteTagForm />
+    <div>
+      <header className="dashboard-page-header">
+        <span className="eyebrow">Content studio</span>
+        <h1>Manage your posts</h1>
+        <p>Create, update, and organize the stories you share.</p>
+      </header>
+      <div className="dashboard-posts-grid">
+        <section className="dashboard-column" aria-label="Post management">
+          <CreatePostForm />
+          <UpdatePostForm />
+          <DeletePostForm />
+        </section>
+        <section className="dashboard-column" aria-label="Tag management">
+          <div>
+            <h2 className="form-card__heading">Organize with tags</h2>
+            <p className="form-card__description">
+              Keep your content easy to discover.
+            </p>
+          </div>
+          <CreateTagForm />
+          <DeleteTagForm />
+        </section>
       </div>
     </div>
   );
