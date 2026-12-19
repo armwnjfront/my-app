@@ -16,9 +16,11 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Admin inbox
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Set `ADMIN_USER_ID` in `.env` to the numeric ID of the account that should access the admin dashboard. Only that account can open the dashboard and read homepage contact messages.
+
+Homepage messages are validated and saved server-side. The latest 50 messages appear in **Dashboard → Overview**. Apply schema migrations with `npx prisma migrate deploy`.
 
 ## Learn More
 

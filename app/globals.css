@@ -713,6 +713,63 @@ button.tag-chip[aria-pressed="true"] {
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
 }
 
+.dashboard-overview {
+  display: grid;
+  gap: 42px;
+}
+
+.inbox-section {
+  min-width: 0;
+}
+
+.inbox-count {
+  padding: 8px 12px;
+  border: 1px solid rgba(161, 94, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(161, 94, 255, 0.09);
+  color: #d2baff;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.inbox-list {
+  display: grid;
+  gap: 12px;
+}
+
+.inbox-item {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(24, 24, 39, 0.72);
+}
+
+.inbox-item__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.inbox-item__header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.inbox-item__header time {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.inbox-item > p {
+  margin: 12px 0 0;
+  color: #c3c3d0;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .dashboard-shortcut {
   display: inline-flex;
   align-items: center;
