@@ -2,6 +2,7 @@
 
 import { submitContactMessage } from "@/app/action/contact";
 import { useMutation } from "@tanstack/react-query";
+import { LoaderCircle, Send } from "lucide-react";
 
 export default function ContactForm() {
   const { mutate, isPending, isError, error, isSuccess, data } = useMutation({
@@ -30,12 +31,16 @@ export default function ContactForm() {
 
   return (
     <form className="contact-card form-stack" onSubmit={handleSubmit}>
-      <div>
-        <span className="eyebrow">Start a conversation</span>
-        <h2 className="card-title">Have something on your mind?</h2>
-        <p className="card-description">
-          Leave a note and let the conversation begin.
-        </p>
+      <div className="contact-card__header">
+        <span className="contact-card__icon" aria-hidden="true">
+          <Send size={18} />
+        </span>
+        <div>
+          <h2 className="card-title">Send a message</h2>
+          <p className="card-description">
+            Share a question, an idea, or a simple hello.
+          </p>
+        </div>
       </div>
       <label>
         <span className="field-label">Your name</span>
@@ -70,8 +75,22 @@ export default function ContactForm() {
           {data.message}
         </p>
       )}
-      <button type="submit" className="btn btn-primary" disabled={isPending}>
-        {isPending ? "Sending..." : "Send a message"}
+      <button
+        type="submit"
+        className="btn btn-primary contact-submit"
+        disabled={isPending}
+      >
+        {isPending ? (
+          <>
+            <LoaderCircle size={17} className="animate-spin" aria-hidden="true" />
+            Sending...
+          </>
+        ) : (
+          <>
+            Send a message
+            <Send size={16} aria-hidden="true" />
+          </>
+        )}
       </button>
     </form>
   );

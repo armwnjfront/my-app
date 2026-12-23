@@ -9,7 +9,9 @@ export default function SideBar() {
   return (
     <aside className="dashboard-sidebar">
       <Link href="/" className="site-brand" aria-label="next.app home">
-        <span className="site-brand__mark">E</span>
+        <span className="site-brand__mark" aria-hidden="true">
+          N
+        </span>
         <span>next.app</span>
       </Link>
       <p className="sidebar-caption">Workspace</p>

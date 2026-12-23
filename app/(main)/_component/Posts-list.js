@@ -1,32 +1,49 @@
 import { getAllPosts } from "@/lib/post";
-import { ArrowUpRight } from "lucide-react";
-import Link from "next/link";
+import PostGrid from "./post-grid";
+import PostsFeedback from "./posts-feedback";
 
-export default async function PostsList() {
-  const posts = await getAllPosts();
+const DEFAULT_EMPTY = {
+  title: "No stories yet",
+  description:
+    "The first story is waiting to be written. Join the community and share something worth reading.",
+  action: { href: "/sing-up", label: "Join the community" },
+};
 
-  return (
-    <div className="post-grid">
-      {posts.length === 0 && (
-        <p className="empty-state">No posts yet. Check back soon for new stories.</p>
-      )}
+export default async function PostsList({
+  limit,
+  search = "",
+  headingLevel = "h3",
+  emptyTitle = DEFAULT_EMPTY.title,
+  emptyDescription = DEFAULT_EMPTY.description,
+  emptyAction = DEFAULT_EMPTY.action,
+  retryHref = "/",
+}) {
+  let posts;
 
-      {posts.map((post) => (
-        <Link
-          prefetch
-          key={post.id}
-          href={`/posts/${post.id}`}
-          className="post-card"
-        >
-          <span className="post-card__meta">Community story</span>
-          <h3 className="post-card__title">{post.title}</h3>
-          <p className="post-card__body">{post.body}</p>
-          <div className="post-card__footer">
-            <span>Explore story</span>
-            <ArrowUpRight size={17} />
-          </div>
-        </Link>
-      ))}
-    </div>
-  );
+  try {
+    posts = await getAllPosts({ limit, search });
+  } catch (error) {
+    console.error("POSTS LOAD ERROR:", error);
+
+    return (
+      <PostsFeedback
+        variant="error"
+        title="Couldn't load stories"
+        description="Something went wrong while loading the latest stories. Please try again in a moment."
+        action={{ href: retryHref, label: "Try again" }}
+      />
+    );
+  }
+
+  if (posts.length === 0) {
+    return (
+      <PostsFeedback
+        title={emptyTitle}
+        description={emptyDescription}
+        action={emptyAction}
+      />
+    );
+  }
+
+  return <PostGrid posts={posts} headingLevel={headingLevel} />;
 }
