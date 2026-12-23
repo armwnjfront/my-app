@@ -3,8 +3,14 @@ import CreateTagForm from "./_componenets/create-tag-form";
 import DeletePostForm from "./_componenets/delete-post-form";
 import DeleteTagForm from "./_componenets/delete-tag-form";
 import UpdatePostForm from "./_componenets/update-post-form";
+import { getAdminAccess } from "@/lib/admin";
 
-export default function Posts() {
+export default async function Posts() {
+  const { status } = await getAdminAccess();
+  if (status !== "admin") {
+    return null;
+  }
+
   return (
     <div>
       <header className="dashboard-page-header">

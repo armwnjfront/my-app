@@ -1,9 +1,19 @@
 import { array, object, string } from "zod";
+import { positiveIdSchema } from "./id";
 
-export const createPostSchima = object({
-  title: string().trim().min(1).max(125),
-  body: string().trim().min(1).max(200),
-  tags: array(string().regex(/^[1-9]\d*$/))
+const postTitleSchema = string().trim().min(1).max(125);
+const postBodySchema = string().trim().min(1).max(200);
+
+export const createPostSchema = object({
+  title: postTitleSchema,
+  body: postBodySchema,
+  tags: array(positiveIdSchema)
     .min(1)
-    .transform((tags) => tags.map(Number)),
+    .transform((tags) => [...new Set(tags)]),
+});
+
+export const updatePostSchema = object({
+  id: positiveIdSchema,
+  title: postTitleSchema,
+  body: postBodySchema,
 });

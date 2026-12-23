@@ -1,13 +1,14 @@
-import { getAuthenticatedUser } from "@/lib/session";
+import { requireAdmin } from "@/lib/admin";
 import { getPostsByUserId } from "@/lib/post";
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
+  const access = await requireAdmin();
+  if (!access.ok) {
+    const status = access.status === "unauthenticated" ? 401 : 403;
+    return NextResponse.json({ message: access.message }, { status });
   }
 
-  const posts = await getPostsByUserId(user.id);
+  const posts = await getPostsByUserId(access.user.id);
   return NextResponse.json(posts);
 }

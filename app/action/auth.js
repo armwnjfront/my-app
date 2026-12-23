@@ -2,6 +2,7 @@
 
 import prisma from "@/lib/prisma";
 import { getToken } from "@/lib/session";
+import { signInSchema, signUpSchema } from "@/validation/auth";
 import { hash, compare } from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -43,11 +44,12 @@ export default async function SignUp(formData) {
   const rawPassword = formData.get("password");
   const phoneNumber = normalizePhoneNumber(rawPhoneNumber);
   const password = typeof rawPassword === "string" ? rawPassword : "";
+  const parsed = signUpSchema.safeParse({ phoneNumber, password });
 
-  if (!phoneNumber || !password) {
+  if (!parsed.success) {
     return {
       success: false,
-      message: "Mobile number and password are required !!",
+      message: parsed.error.issues[0]?.message ?? "Invalid sign-up form.",
     };
   }
 
@@ -68,11 +70,11 @@ export default async function SignUp(formData) {
       };
     }
 
-    const hashPassword = await hash(password, 10);
+    const hashPassword = await hash(parsed.data.password, 10);
 
     const user = await prisma.user.create({
       data: {
-        phoneNumber,
+        phoneNumber: parsed.data.phoneNumber,
         password: hashPassword,
       },
     });
@@ -116,11 +118,12 @@ export async function SignIn(previousState, formData) {
 
   const phoneNumber = normalizePhoneNumber(rawPhone);
   const password = typeof rawPassword === "string" ? rawPassword : "";
+  const parsed = signInSchema.safeParse({ phoneNumber, password });
 
-  if (!phoneNumber || !password) {
+  if (!parsed.success) {
     return {
       success: false,
-      message: "please write your phone number and password.",
+      message: parsed.error.issues[0]?.message ?? "Invalid sign-in form.",
     };
   }
 
@@ -139,7 +142,7 @@ export async function SignIn(previousState, formData) {
 
     let matchedUser = null;
     for (const user of users) {
-      if (await compare(password, user.password)) {
+      if (await compare(parsed.data.password, user.password)) {
         matchedUser = user;
         break;
       }

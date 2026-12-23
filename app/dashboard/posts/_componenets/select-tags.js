@@ -46,7 +46,6 @@ export default function SelectTags() {
         <button
           type="button"
           className="tag-chip"
-          type="button"
           key={tag.id}
           value={tag.id}
           aria-pressed={tags.includes(String(tag.id))}

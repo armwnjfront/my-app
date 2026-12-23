@@ -1,25 +1,29 @@
 "use server";
 
+import { requireAdmin } from "@/lib/admin";
 import { refreshPost, removePost, writePost } from "@/lib/post";
-import { getAuthenticatedUser } from "@/lib/session";
+import { positiveIdSchema } from "@/validation/id";
+import { createPostSchema, updatePostSchema } from "@/validation/post";
 import { revalidatePath } from "next/cache";
-import { createPostSchima } from "@/validation/post";
 
 export async function createPost(input) {
-  const parsed = createPostSchima.safeParse(input);
-  if (!parsed.success) {
-    return { success: false, message: "Invalid post data." };
+  const access = await requireAdmin();
+  if (!access.ok) {
+    return { success: false, message: access.message };
   }
 
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return { success: false, message: "Unauthorized." };
+  const parsed = createPostSchema.safeParse(input);
+  if (!parsed.success) {
+    return {
+      success: false,
+      message: "Enter a title, a story, and select at least one tag.",
+    };
   }
 
   try {
     await writePost({
       ...parsed.data,
-      userId: user.id,
+      userId: access.user.id,
     });
     revalidatePath("/");
     return { success: true, message: "Post created!" };
@@ -30,19 +34,21 @@ export async function createPost(input) {
 }
 
 export async function deletePost(formData) {
-  const rawId = formData?.get?.("id");
-  const id = typeof rawId === "string" ? Number(rawId) : NaN;
-  if (!Number.isSafeInteger(id) || id <= 0) {
+  const access = await requireAdmin();
+  if (!access.ok) {
+    return { success: false, message: access.message };
+  }
+
+  const parsedId = positiveIdSchema.safeParse(formData?.get?.("id"));
+  if (!parsedId.success) {
     return { success: false, message: "Select a valid post to delete." };
   }
 
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return { success: false, message: "You must be signed in to delete posts." };
-  }
-
   try {
-    const removed = await removePost({ id, userId: user.id });
+    const removed = await removePost({
+      id: parsedId.data,
+      userId: access.user.id,
+    });
     if (removed.count === 0) {
       return {
         success: false,
@@ -59,35 +65,26 @@ export async function deletePost(formData) {
 }
 
 export async function updatePost(formData) {
-  const rawId = formData?.get?.("id");
-  const id = typeof rawId === "string" ? Number(rawId) : NaN;
-  const title = formData?.get?.("title");
-  const body = formData?.get?.("body");
-
-  if (
-    !Number.isSafeInteger(id) ||
-    id <= 0 ||
-    typeof title !== "string" ||
-    typeof body !== "string" ||
-    title.length === 0 ||
-    title.length > 125 ||
-    body.length === 0 ||
-    body.length > 200
-  ) {
-    return { success: false, message: "Invalid post data." };
+  const access = await requireAdmin();
+  if (!access.ok) {
+    return { success: false, message: access.message };
   }
 
-  const user = await getAuthenticatedUser();
-  if (!user) {
-    return { success: false, message: "Unauthorized." };
+  const parsed = updatePostSchema.safeParse({
+    id: formData?.get?.("id"),
+    title: formData?.get?.("title"),
+    body: formData?.get?.("body"),
+  });
+  if (!parsed.success) {
+    return { success: false, message: "Invalid post data." };
   }
 
   try {
     const updated = await refreshPost({
-      title,
-      body,
-      id,
-      userId: user.id,
+      title: parsed.data.title,
+      body: parsed.data.body,
+      id: parsed.data.id,
+      userId: access.user.id,
     });
     if (updated.count === 0) {
       return { success: false, message: "Post not found or forbidden." };

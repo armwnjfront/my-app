@@ -16,14 +16,16 @@ export default function CreatePostForm() {
       const title = formData.get("title");
       const body = formData.get("body");
       const selectedTags = formData.get("tags");
-      const result = await createPost({
-        title,
-        body,
-        tags:
-          typeof selectedTags === "string" && selectedTags.length > 0
-            ? selectedTags.split(",")
-            : [],
-      });
+      const tags =
+        typeof selectedTags === "string" && selectedTags.length > 0
+          ? selectedTags.split(",")
+          : [];
+
+      if (tags.length === 0) {
+        throw new Error("Select at least one tag.");
+      }
+
+      const result = await createPost({ title, body, tags });
 
       if (!result.success) {
         throw new Error(result.message);
